@@ -52,9 +52,11 @@ import {
   getKeepAwake,
   checkForUpdate,
   installUpdate,
+  isPortableBuild,
   isTauri,
   listenDictationDownloadProgress,
   markDictationTestPassed,
+  openExternal,
   pickFolder,
   setAutostart,
   setKeepAwake,
@@ -1182,6 +1184,23 @@ function UpdateInline() {
   const { t } = useTranslation();
   const [state, setState] = useState<"idle" | "checking" | "none" | "found" | "installing" | "error">("idle");
   const [version, setVersion] = useState("");
+
+  // Portable build: no in-app check/install at all. The updater endpoints are empty
+  // in the portable overlay, and the NSIS/MSI installer must never run over the
+  // portable folder — update is manual ZIP replacement with data/ kept.
+  if (isPortableBuild()) {
+    return (
+      <span className="inline-flex items-center gap-2.5">
+        <span className="text-meta text-muted">{t("settings.portable_update_manual")}</span>
+        <button
+          className={BTN_BORDERED}
+          onClick={() => openExternal("https://github.com/andrewyng/openworker/releases")}
+        >
+          {t("settings.portable_update_open_releases")}
+        </button>
+      </span>
+    );
+  }
 
   const check = async () => {
     setState("checking");

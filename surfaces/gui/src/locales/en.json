@@ -480,6 +480,8 @@
     "update_latest": "You're on the latest version.",
     "update_error": "Couldn't check right now.",
     "update_downloading": "Downloading — OpenWorker restarts by itself when it's ready.",
+    "portable_update_manual": "Portable build: updates are manual.",
+    "portable_update_open_releases": "Open releases page",
     "voice_desktop_only": "Voice Input setup is available in the OpenWorker desktop app.",
     "personas_intro": "Manage your coworkers and add new ones.",
     "scratch_placeholder": "~/OpenWorker",

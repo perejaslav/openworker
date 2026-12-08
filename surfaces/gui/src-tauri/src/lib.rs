@@ -263,6 +263,49 @@ fn state_dir() -> PathBuf {
     PathBuf::from(home).join(".config").join("coworker")
 }
 
+/// Configure a self-contained Windows portable build before Tauri creates its
+/// WebView or starts the server sidecar. The portable flag is compiled into the
+/// binary by build-portable.ps1; the adjacent sidecar check prevents a binary
+/// copied out of the release tree from redirecting an installed app's data.
+#[cfg(target_os = "windows")]
+fn configure_portable_environment() {
+    if option_env!("VITE_PORTABLE") != Some("1") {
+        return;
+    }
+
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let Some(root) = exe.parent() else { return };
+    if !root.join("sidecar").join("openworker-server.exe").is_file() {
+        return;
+    }
+
+    let data = root.join("data");
+    let cache = data.join("cache");
+    let paths = [
+        ("COWORKER_STATE_DIR", data.join("coworker")),
+        ("COWORKER_SCRATCH_BASE", data.join("workspaces")),
+        ("WEBVIEW2_USER_DATA_FOLDER", data.join("WebView2")),
+        ("LLAMA_CACHE", cache.join("llama")),
+        ("HF_HUB_CACHE", cache.join("huggingface").join("hub")),
+        (
+            "HUGGINGFACE_HUB_CACHE",
+            cache.join("huggingface").join("hub"),
+        ),
+        ("HF_HOME", cache.join("huggingface")),
+        ("XDG_CACHE_HOME", cache),
+    ];
+
+    for (name, path) in paths {
+        let _ = std::fs::create_dir_all(&path);
+        std::env::set_var(name, path);
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn configure_portable_environment() {}
+
 fn desktop_prefs_path() -> PathBuf {
     state_dir().join("desktop.json")
 }
@@ -778,6 +821,8 @@ async fn install_update(
 }
 
 pub fn run() {
+    // Must run before Tauri/WebView2 initialization and before state_dir() is used.
+    configure_portable_environment();
     let port = choose_port();
     let api_token = launch_token();
     let http = format!("http://127.0.0.1:{port}");

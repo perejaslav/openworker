@@ -6,6 +6,12 @@
 export const isTauri = (): boolean =>
   typeof (globalThis as any).__TAURI__ !== "undefined";
 
+// True only in the Portable build: packaging/build-portable.ps1 sets VITE_PORTABLE=1
+// before `tauri build`, so Vite embeds it at compile time. Installed builds and
+// browser dev are false, and installed behavior is unchanged.
+export const isPortableBuild = (): boolean =>
+  (import.meta as any).env?.VITE_PORTABLE === "1";
+
 // "macos" | "windows" | "linux" — injected by the shell (std::env::consts::OS) before the
 // SPA loads; userAgent fallback covers browser dev. The macOS overlay-titlebar layout (and
 // its traffic-light compensations) must NEVER apply on Windows, which keeps its native

@@ -461,6 +461,8 @@
     "update_latest": "已是最新版本。",
     "update_error": "暂时无法检查更新。",
     "update_downloading": "下载中 —— OpenWorker 准备好后会自动重启。",
+    "portable_update_manual": "便携版：需手动更新。",
+    "portable_update_open_releases": "打开发布页面",
     "voice_desktop_only": "语音输入设置仅在 OpenWorker 桌面版中可用。",
     "personas_intro": "管理你的同事，并添加新同事。",
     "scratch_placeholder": "~/OpenWorker",

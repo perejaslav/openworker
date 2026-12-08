@@ -79,7 +79,7 @@ import { addTurnUsage, emptyUsage, teamUsage, usageFromMessages } from "./usage"
 import { canonicalModel, canonicalModels, coworkerModels } from "./modelNames";
 import { streamMode } from "./streamGate";
 import { InboxItemCard, approvalItemFromParked } from "./components/InboxItemCard";
-import { isTauri, macosMajor, platformOS, startWindowDrag } from "./tauri";
+import { isPortableBuild, isTauri, macosMajor, platformOS, startWindowDrag } from "./tauri";
 import { Icon } from "./components/Icon";
 import { Sidebar } from "./components/Sidebar";
 import { ThinkingBlock, Transcript } from "./components/Transcript";
@@ -2150,8 +2150,10 @@ export function App() {
           <span /><span /><span />
         </div>
       )}
-      {/* Desktop-only auto-update prompt (15s after boot, then every 30 min; inert in browser). */}
-      <UpdateBanner />
+      {/* Desktop-only auto-update prompt (15s after boot, then every 30 min; inert in browser).
+          Hidden in the Portable build: portable updates are manual ZIP replacement,
+          the in-app NSIS/MSI installer must never run over the portable folder. */}
+      {!isPortableBuild() && <UpdateBanner />}
       {/* UX-026: automation-start toast — quiet panel, neutral dot/drain, accent only
           on the action (rev 2); auto-dismisses with the 5s drain bar. */}
       {runToast && (
